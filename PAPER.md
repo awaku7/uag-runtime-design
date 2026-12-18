@@ -58,7 +58,7 @@ The purpose of the runtime design is not to add new features but to integrate th
 
 UAG's internationalization (i18n) has two layers.
 
-The first layer is the localization of screens and messages. The locale is resolved at each entry point (CLI, Web, GUI, A2A) and propagated through asynchronous execution. What is translated is display text; identifiers — logs, event codes, API status values, tool names, and field names — remain machine-readable stable values and are not translated. This separation makes automation and auditing possible on the same identifiers regardless of language.
+The first layer is the localization of screens and messages (the display-text catalog covers 38 locales). The locale is resolved at each entry point (CLI, Web, GUI, A2A) and propagated through asynchronous execution. What is translated is display text; identifiers — logs, event codes, API status values, tool names, and field names — remain machine-readable stable values and are not translated. This separation makes automation and auditing possible on the same identifiers regardless of language.
 
 The second layer is the translation of the dialogue with the LLM itself. When the user's language differs from the language a model handles best, the text sent to the model can be translated into the model's language, and the model's reply translated back into the user's language (TO_LLM / FROM_LLM). This makes it possible to "show Japanese on screen, send English to the model, and present the reply in Japanese again." Internationalization is therefore not a matter of the presentation layer; it extends to the execution context and to the dialogue path itself. The mechanism of this translation feature is described separately from the design philosophy, in Section 4.5.
 
@@ -115,12 +115,13 @@ Not every tool definition needs to be sent on every turn. UAG provides search ov
 
 ### 4.5 Translating the dialogue with the LLM (TO_LLM / FROM_LLM)
 
-This section describes the mechanism of the second layer introduced in Section 2.5. Translation is an optional layer, off by default, and operates only when `UAGENT_TRANSLATE_PROVIDER` is set.
+The second layer of Section 2.5, translation of the dialogue itself, is implemented as an optional layer and is disabled by default. When enabled, it behaves as follows.
 
-- The two directions are configured separately. `UAGENT_TRANSLATE_TO_LLM` (for example `en`) gives the language of the text sent to the model, and `UAGENT_TRANSLATE_FROM_LLM` (for example `ja`) gives the language in which replies are returned to the user.
-- Translation can use a provider and model different from the dialogue itself (`UAGENT_TRANSLATE_DEPNAME` and related settings), so it can be delegated to a small, dedicated model.
-- TO_LLM is applied as a provider-neutral message transform placed before the per-provider message projection. FROM_LLM translates the assistant's output per round, not per streaming fragment; while translation is enabled, streaming is disabled to avoid inconsistent partial output.
-- It fails safe. If translation fails, the original text is returned unchanged and only a diagnostic is shown; a translation failure never interrupts the dialogue's request path. Prompts written in English for judgment are not translated.
+The scope of translation is limited. TO_LLM translates the text of the system, user, and assistant messages sent to the model in each round; tool-call results and structured blocks are not included. This transform is provider-neutral and sits before the projection into each provider's message format. Critically, translation is applied only to the copy sent in that call; the stored conversation history is never rewritten. Because the history remains in the user's language, the original text is preserved for auditing and reproduction, and changing the model or the translation settings mid-way does not alter the meaning of the history. The cost is that past utterances are translated again on every round.
+
+FROM_LLM works in the opposite direction, translating the model's final output into the user's language per round. It does not translate streaming fragments; while translation is enabled, streaming display is disabled, avoiding inconsistency between partial output and the translated result.
+
+Translation is performed by a provider and model chosen independently of the dialogue itself. The target language is configured per direction (TO_LLM: the model's language; FROM_LLM: the user's language), and the work may be delegated to a small, dedicated model. Because translation is a peripheral function that can lose meaning, it must never stop the main path: on failure, the original text is returned unchanged and only a diagnostic is recorded. Internal prompts for judgment, written in English, are excluded from translation.
 
 ## 5. Memory and context
 
