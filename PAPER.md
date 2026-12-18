@@ -1,7 +1,7 @@
 # The Design of UAG, a Provider-Neutral Agent Runtime
 ## Integrating Memory, the Execution Loop, Sub-Agents, and A2A
 
-**Author:** H. Ukawa (UAG Project)
+**Author:** H. Ukawa, NTT DATA SBC Corporation
 **Status:** Draft, 2026-12-19. Japanese version: `PAPER.ja.md`
 
 > This paper describes the design of UAG (Universal AI Gateway), an open-source agent runtime (repository `awaku7/agentcli`, PyPI package `uag`). The description is based on the design documents and code on the `main` branch as of 2026-12-19. UAG contains both implemented mechanisms and mechanisms still at the design stage; this paper distinguishes the two throughout, and §8.3 and Table 2 summarize the distinction.

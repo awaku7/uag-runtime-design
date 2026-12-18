@@ -1,7 +1,7 @@
 # The Design of UAG, a Provider-Neutral Agent Runtime
 
 **Status:** Draft paper, published for discussion (2026-12-19)
-**Author:** H. Ukawa (UAG Project)
+**Author:** H. Ukawa, NTT DATA SBC Corporation
 **License:** CC BY 4.0 (see `LICENSE`)
 
 A design paper on UAG (Universal AI Gateway), an open-source,
@@ -37,7 +37,7 @@ of 2026-12-19.
 # プロバイダ中立なエージェントランタイム UAG の設計
 
 **状態:** ドラフト論文、議論のために公開（2026-12-19）
-**著者:** H. Ukawa (UAG Project)
+**著者:** H. Ukawa（株式会社NTTデータSBC）
 **ライセンス:** CC BY 4.0（`LICENSE` を参照）
 
 オープンソースのエージェントランタイム UAG（Universal AI
