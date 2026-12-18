@@ -54,9 +54,13 @@ When a provider capability is unknown, it must not be treated as supported. Unkn
 
 The purpose of the runtime design is not to add new features but to integrate the existing Memory, Skill, MCP, Session, Timer, and A2A facilities into a task-unit execution model. In doing so, the LLM, tools, sessions, and tasks are treated as separate state machines with explicit boundaries. A dispersion of state responsibilities cannot be avoided entirely; the convention is therefore to relate each piece of state by task ID.
 
-### 2.5 Machine-readable stable values, separated from presentation
+### 2.5 Internationalization covers the dialogue with the LLM, not only the display
 
-Logs, event codes, API status values, tool names, and field names are machine-readable stable values; only display text is translated. Internationalization (i18n) is part of the execution context, not merely of the presentation layer, and locale is propagated through asynchronous execution. This separation makes automation and auditing possible on the same identifiers regardless of language.
+UAG's internationalization (i18n) has two layers.
+
+The first layer is the localization of screens and messages. The locale is resolved at each entry point (CLI, Web, GUI, A2A) and propagated through asynchronous execution. What is translated is display text; identifiers — logs, event codes, API status values, tool names, and field names — remain machine-readable stable values and are not translated. This separation makes automation and auditing possible on the same identifiers regardless of language.
+
+The second layer is the translation of the dialogue with the LLM itself. When the user's language differs from the language a model handles best, the text sent to the model can be translated into the model's language, and the model's reply translated back into the user's language (TO_LLM / FROM_LLM). This makes it possible to "show Japanese on screen, send English to the model, and present the reply in Japanese again." Internationalization is therefore not a matter of the presentation layer; it extends to the execution context and to the dialogue path itself. The mechanism of this translation feature is described separately from the design philosophy, in Section 4.5.
 
 ### 2.6 Predictability takes precedence over cleverness
 
@@ -108,6 +112,15 @@ Interruption by the user, tool loop guards, and provider errors are handled in t
 ### 4.4 A dynamic tool surface
 
 Not every tool definition needs to be sent on every turn. UAG provides search over a tool catalog (`tool_catalog`) and loading that enables only the tools a task needs (`tool_load`), reducing the amount of context that tool definitions occupy. On providers that support it, server-side tool search (native Tool Search) can also be used. Which model supports which method is decided by the capability catalog (§5.5).
+
+### 4.5 Translating the dialogue with the LLM (TO_LLM / FROM_LLM)
+
+This section describes the mechanism of the second layer introduced in Section 2.5. Translation is an optional layer, off by default, and operates only when `UAGENT_TRANSLATE_PROVIDER` is set.
+
+- The two directions are configured separately. `UAGENT_TRANSLATE_TO_LLM` (for example `en`) gives the language of the text sent to the model, and `UAGENT_TRANSLATE_FROM_LLM` (for example `ja`) gives the language in which replies are returned to the user.
+- Translation can use a provider and model different from the dialogue itself (`UAGENT_TRANSLATE_DEPNAME` and related settings), so it can be delegated to a small, dedicated model.
+- TO_LLM is applied as a provider-neutral message transform placed before the per-provider message projection. FROM_LLM translates the assistant's output per round, not per streaming fragment; while translation is enabled, streaming is disabled to avoid inconsistent partial output.
+- It fails safe. If translation fails, the original text is returned unchanged and only a diagnostic is shown; a translation failure never interrupts the dialogue's request path. Prompts written in English for judgment are not translated.
 
 ## 5. Memory and context
 
