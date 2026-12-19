@@ -60,6 +60,8 @@ The point of UAG's internationalization (i18n) is that the user's language of us
 
 The locale determines more than the text shown to the user. The sentences that compose the system prompt, and the tool descriptions and search keywords presented to the LLM, are also selected in the user's language. The dialogue therefore proceeds in one language from end to end: the language the user writes in, the language of the instructions the model receives, and the language of its replies all agree. UAG's i18n is characterized by treating the language of the dialogue itself, and not only the localization of the display, as an object of design.
 
+This design pays off when using LLMs specialized for individual languages. A model specialized for a particular language performs as intended only when it receives its instructions and tool descriptions in that language. By keeping the entire dialogue in that language, without machine translation in between, the strengths of a specialized model can be used as they are.
+
 Some things, by contrast, must not vary with language. Identifiers — tool names, event codes, API status values, and field names — are kept as machine-readable stable values, independent of language, and are not translated. This separation makes automation and auditing possible on the same identifiers no matter which language is in use. The display-text catalog covers 38 locales.
 
 For cases where a model works better in another language, a separate auxiliary feature bridges the dialogue by machine translation (TO_LLM / FROM_LLM). It is not part of i18n proper and is described separately, in Section 4.5.
