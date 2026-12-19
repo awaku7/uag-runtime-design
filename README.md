@@ -15,7 +15,12 @@ authority), and A2A (inter-agent delegation under the same task
 model as local sub-agents). A recurring theme is that per-model
 capability knowledge is not hand-written into the runtime but
 externalized into the llmcapa catalog, where an unrecorded
-capability is "unknown" and fails closed.
+capability is "unknown" and fails closed. It also describes an
+internationalization design in which not only the display but the
+whole dialogue with the LLM, including the system prompt and tool
+descriptions, is conducted in the user's language of use, so that
+models specialized for individual languages can be used without
+machine translation in between.
 
 The paper distinguishes implemented mechanisms from design-stage
 ones; Table 2 of the paper summarizes the implementation status as
@@ -50,6 +55,9 @@ Gateway）の設計についての論文です。UAG は特定のモデルプロ
 4つを、1つの設計のもとに統合する話です。モデルごとの能力の知識を
 ランタイムに手書きせず、能力カタログ llmcapa へ外部化し、記録が
 無い能力は「不明」として安全側に倒すことも、通して現れる考え方です。
+国際化についても、表示だけでなく、システムプロンプトやツールの
+説明を含む LLM との対話全体を使用言語で通す設計とし、各言語に
+特化したモデルを機械翻訳なしに使えるようにしています。
 
 実装済みの機構と設計段階の機構は分けて書いてあり、論文の表2に
 2026-12-19 時点の実装状況をまとめています。
