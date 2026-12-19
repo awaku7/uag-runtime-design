@@ -54,13 +54,15 @@ When a provider capability is unknown, it must not be treated as supported. Unkn
 
 The purpose of the runtime design is not to add new features but to integrate the existing Memory, Skill, MCP, Session, Timer, and A2A facilities into a task-unit execution model. In doing so, the LLM, tools, sessions, and tasks are treated as separate state machines with explicit boundaries. A dispersion of state responsibilities cannot be avoided entirely; the convention is therefore to relate each piece of state by task ID.
 
-### 2.5 Internationalization covers the dialogue with the LLM, not only the display
+### 2.5 Display and the dialogue with the LLM, both in the user's language
 
-UAG's internationalization (i18n) has two layers.
+The point of UAG's internationalization (i18n) is that the user's language of use carries not only the display but the entire dialogue with the LLM. The locale is resolved at each entry point (CLI, Web, GUI, A2A) and propagated through the execution context (context variables and thread-local state), reaching sub-agents and asynchronous processing.
 
-The first layer is the localization of screens and messages (the display-text catalog covers 38 locales). The locale is resolved at each entry point (CLI, Web, GUI, A2A) and propagated through asynchronous execution. What is translated is display text; identifiers — logs, event codes, API status values, tool names, and field names — remain machine-readable stable values and are not translated. This separation makes automation and auditing possible on the same identifiers regardless of language.
+The locale determines more than the text shown to the user. The sentences that compose the system prompt, and the tool descriptions and search keywords presented to the LLM, are also selected in the user's language. The dialogue therefore proceeds in one language from end to end: the language the user writes in, the language of the instructions the model receives, and the language of its replies all agree. UAG's i18n is characterized by treating the language of the dialogue itself, and not only the localization of the display, as an object of design.
 
-The second layer is the translation of the dialogue with the LLM itself. When the user's language differs from the language a model handles best, the text sent to the model can be translated into the model's language, and the model's reply translated back into the user's language (TO_LLM / FROM_LLM). This makes it possible to "show Japanese on screen, send English to the model, and present the reply in Japanese again." Internationalization is therefore not a matter of the presentation layer; it extends to the execution context and to the dialogue path itself. The mechanism of this translation feature is described separately from the design philosophy, in Section 4.5.
+Some things, by contrast, must not vary with language. Identifiers — tool names, event codes, API status values, and field names — are kept as machine-readable stable values, independent of language, and are not translated. This separation makes automation and auditing possible on the same identifiers no matter which language is in use. The display-text catalog covers 38 locales.
+
+For cases where a model works better in another language, a separate auxiliary feature bridges the dialogue by machine translation (TO_LLM / FROM_LLM). It is not part of i18n proper and is described separately, in Section 4.5.
 
 ### 2.6 Predictability takes precedence over cleverness
 
@@ -115,7 +117,7 @@ Not every tool definition needs to be sent on every turn. UAG provides search ov
 
 ### 4.5 Translating the dialogue with the LLM (TO_LLM / FROM_LLM)
 
-The second layer of Section 2.5, translation of the dialogue itself, is implemented as an optional layer and is disabled by default. When enabled, it behaves as follows.
+Machine translation of the dialogue is an auxiliary feature, separate from i18n proper as described in Section 2.5. It is implemented as an optional layer and is disabled by default. When enabled, it behaves as follows.
 
 The scope of translation is limited. TO_LLM translates the text of the system, user, and assistant messages sent to the model in each round; tool-call results and structured blocks are not included. This transform is provider-neutral and sits before the projection into each provider's message format. Critically, translation is applied only to the copy sent in that call; the stored conversation history is never rewritten. Because the history remains in the user's language, the original text is preserved for auditing and reproduction, and changing the model or the translation settings mid-way does not alter the meaning of the history. The cost is that past utterances are translated again on every round.
 
