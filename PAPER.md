@@ -44,7 +44,7 @@ Internal representations are independent of any specific provider's API format. 
 
 ### 2.2 Local-first, and the user's control
 
-Execution happens in the user's environment. Credentials are kept in an encrypted store (`.env.sec`), and external sends and destructive operations pass through a confirmation callback. UAG does not equate "runs locally" with "nothing leaves the machine." Model calls and connected-service calls do go outside, depending on configuration, and this premise is not hidden from the user.
+Execution happens in the user's environment. Credentials are kept in an encrypted store, and external sends and destructive operations pass through a confirmation callback. UAG does not equate "runs locally" with "nothing leaves the machine." Model calls and connected-service calls do go outside, depending on configuration, and this premise is not hidden from the user.
 
 ### 2.3 The unknown fails closed
 
@@ -79,7 +79,7 @@ Table 1 lists UAG's components and their relations. There are four entry points 
 | Component | Role |
 |---|---|
 | Entry points (CLI / Web / GUI / A2A) | Locale resolution, authentication, starting execution |
-| Execution loop (RoundOrchestrator family) | Per-round context planning, provider projection, stream normalization |
+| Execution loop | Per-round context planning, provider projection, stream normalization |
 | Tool layer | Discovery, authority decisions, confirmation, execution, classification/storage/projection of results |
 | Session Store | Conversation, tool calls, tool results, artifact references, summaries (SQLite) |
 | Task machinery | Execution state, checkpoints, retries, parent–child relations |
@@ -115,7 +115,7 @@ Interruption by the user, tool loop guards, and provider errors are handled in t
 
 ### 4.4 A dynamic tool surface
 
-Not every tool definition needs to be sent on every turn. UAG provides search over a tool catalog (`tool_catalog`) and loading that enables only the tools a task needs (`tool_load`), reducing the amount of context that tool definitions occupy. On providers that support it, server-side tool search (native Tool Search) can also be used. Which model supports which method is decided by the capability catalog (§5.5).
+Not every tool definition needs to be sent on every turn. UAG provides search over a tool catalog and on-demand loading that enables only the tools a task needs, reducing the amount of context that tool definitions occupy. On providers that support it, server-side tool search (native Tool Search) can also be used. Which model supports which method is decided by the capability catalog (§5.5).
 
 ### 4.5 Translating the dialogue with the LLM (TO_LLM / FROM_LLM)
 
@@ -177,7 +177,7 @@ The effect of this separation is that adding a capability becomes a catalog upda
 
 ### 6.1 Local parallel execution
 
-UAG can run independent agent tasks concurrently and return results keyed by stable names (`run_agents`). Duplicate names are rejected, and the handling of failure — stop immediately, or collect exceptions as results — can be chosen. Procedures with dependencies between tool steps can be executed as a DAG (`run_dag`): nodes whose dependencies are complete run concurrently and receive the results of their predecessors. Cycles, duplicate IDs, and missing dependencies are detected and stopped before execution begins.
+UAG can run independent agent tasks concurrently and return results keyed by stable names. Duplicate names are rejected, and the handling of failure — stop immediately, or collect exceptions as results — can be chosen. Procedures with dependencies between tool steps can be executed as a DAG: nodes whose dependencies are complete run concurrently and receive the results of their predecessors. Cycles, duplicate IDs, and missing dependencies are detected and stopped before execution begins.
 
 The scope of parallelization is limited by the authority model. DAG parallelization is limited to processing that is read-only, or that can explicitly be judged safe.
 
