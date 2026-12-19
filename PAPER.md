@@ -249,7 +249,7 @@ UAG's design starts from the premise that models are replaceable, and, as a cons
 4. Ibid. `docs/MULTI_AGENT_RUNTIME.md`; `docs/DAG_SCHEDULER.md`; `docs/DISTRIBUTED_COORDINATION.md`.
 5. Ibid. `docs/A2A_UPNP_DISCOVERY_GUIDE.md`; `docs/A2A_UPNP_DISCOVERY_EXTENSION.ja.md` (SSDP discovery extension for A2A).
 6. llmcapa repository. https://github.com/awaku7/llmcapa — a capability catalog per model × surface.
-7. UAG SDK repository. https://github.com/awaku7/uag-sdk — a developer SDK centered on the AG-UI event stream.
+7. UAG SDK repository (private). A developer SDK centered on the AG-UI event stream.
 8. Agent2Agent (A2A) Protocol. https://a2a-protocol.org/
 9. Model Context Protocol. https://modelcontextprotocol.io/
 10. AG-UI Protocol. https://docs.ag-ui.com/

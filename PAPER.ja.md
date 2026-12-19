@@ -250,7 +250,7 @@ UAG の設計は、「モデルは差し替えられるもの」という前提�
 4. 同上. `docs/MULTI_AGENT_RUNTIME.md`、`docs/DAG_SCHEDULER.md`、`docs/DISTRIBUTED_COORDINATION.md`。
 5. 同上. `docs/A2A_UPNP_DISCOVERY_GUIDE.md`、`docs/A2A_UPNP_DISCOVERY_EXTENSION.ja.md`（A2A の SSDP 発見拡張）。
 6. llmcapa リポジトリ. https://github.com/awaku7/llmcapa — モデル×提供面の能力カタログ。
-7. UAG SDK リポジトリ. https://github.com/awaku7/uag-sdk — AG-UI イベントストリームを中心とする開発者向け SDK。
+7. UAG SDK リポジトリ（非公開）. AG-UI イベントストリームを中心とする開発者向け SDK。
 8. Agent2Agent (A2A) Protocol. https://a2a-protocol.org/
 9. Model Context Protocol. https://modelcontextprotocol.io/
 10. AG-UI Protocol. https://docs.ag-ui.com/

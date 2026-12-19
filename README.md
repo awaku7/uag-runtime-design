@@ -30,7 +30,7 @@ of 2026-12-19.
 
 - [agentcli](https://github.com/awaku7/agentcli) — UAG itself.
 - [llmcapa](https://github.com/awaku7/llmcapa) — the capability catalog per model × surface.
-- [uag-sdk](https://github.com/awaku7/uag-sdk) — the developer SDK centered on the AG-UI event stream.
+- uag-sdk (private) — the developer SDK centered on the AG-UI event stream.
 
 ---
 
@@ -63,4 +63,4 @@ Gateway）の設計についての論文です。UAG は特定のモデルプロ
 
 - [agentcli](https://github.com/awaku7/agentcli) — UAG 本体。
 - [llmcapa](https://github.com/awaku7/llmcapa) — モデル×提供面の能力カタログ。
-- [uag-sdk](https://github.com/awaku7/uag-sdk) — AG-UI イベントストリームを中心とする開発者向け SDK。
+- uag-sdk（非公開） — AG-UI イベントストリームを中心とする開発者向け SDK。
