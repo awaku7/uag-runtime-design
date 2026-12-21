@@ -24,7 +24,7 @@ machine translation in between.
 
 The paper distinguishes implemented mechanisms from design-stage
 ones; Table 2 of the paper summarizes the implementation status as
-of 2026-12-19.
+of 2026-12-21.
 
 ## Read the paper
 
@@ -60,7 +60,7 @@ Gateway）の設計についての論文です。UAG は特定のモデルプロ
 特化したモデルを機械翻訳なしに使えるようにしています。
 
 実装済みの機構と設計段階の機構は分けて書いてあり、論文の表2に
-2026-12-19 時点の実装状況をまとめています。
+2026-12-21 時点の実装状況をまとめています。
 
 ## 読む
 

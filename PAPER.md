@@ -2,9 +2,9 @@
 ## Integrating Memory, the Execution Loop, Sub-Agents, and A2A
 
 **Author:** H. Ukawa, NTT DATA SBC Corporation
-**Status:** Draft, 2026-12-19. Japanese version: `PAPER.ja.md`
+**Status:** Draft, 2026-12-19 (revised 2026-12-21). Japanese version: `PAPER.ja.md`
 
-> This paper describes the design of UAG (Universal AI Gateway), an open-source agent runtime (repository `awaku7/agentcli`, PyPI package `uag`). The description is based on the design documents and code on the `main` branch as of 2026-12-19. UAG contains both implemented mechanisms and mechanisms still at the design stage; this paper distinguishes the two throughout, and §8.3 and Table 2 summarize the distinction.
+> This paper describes the design of UAG (Universal AI Gateway), an open-source agent runtime (repository `awaku7/agentcli`, PyPI package `uag`). The description is based on the design documents and code on the `main` branch as of 2026-12-21 (UAG 0.8.31). UAG contains both implemented mechanisms and mechanisms still at the design stage; this paper distinguishes the two throughout, and §8.3 and Table 2 summarize the distinction.
 
 ---
 
@@ -153,7 +153,7 @@ In addition, the gate for starting consolidation was lowered from "at least two 
 
 Retrieval of long-term memory is, by default, deterministic and tokenizer-free. Normalized exact and phrase matches rank highest; where reliable word boundaries exist, word-level matches follow; for scripts in which spaces are not sufficient boundaries (Japanese, Chinese, Thai, and others), a character n-gram fallback is used. Relevant memory and profile guidance are projected into the provider-facing context for one turn only, and are not added to the persisted conversation history. The conceptual order of projection is: base policy → user guidance → authorized memory evidence → working context → the current request.
 
-In the authenticated Web form, the owner of memory is the principal resolved by the server; the browser and model payloads are not allowed to choose the owner. In addition to personal memory, there are read-only grants to specific users and room-scoped memory, so that the identity boundary and the authority boundary are handled separately.
+In the authenticated Web form, the owner of memory is the principal resolved by the server; the browser and model payloads are not allowed to choose the owner. In addition to personal memory, there are read-only grants to specific users and room-scoped memory, so that the identity boundary and the authority boundary are handled separately. This multi-user memory is also accessible through the A2A / AG-UI surface. The owner there is not freely claimable per connection: it is limited to a principal fixed in the server's configuration, and when that is unset, the surface itself is not registered. Agent runs also execute as that principal and read that person's shelves.
 
 ### 5.4 Context compaction
 
@@ -171,7 +171,7 @@ These layers are not implemented as a single unified context manager. What a uni
 
 If capabilities that vary by model × surface are hand-written into the runtime's code, the code ages with every model generation. UAG separates this knowledge into an external catalog, llmcapa. For each model record, llmcapa holds — per surface — tool search, server-side compaction (whether supported, and in which form), granularity of reasoning, context length, and more. Values are to be derived from the vendors' official documentation; no hand-written fixed tables are kept. An item with no record is "unknown," and is used, per the principle of §2.3, on the safe side.
 
-The effect of this separation is that adding a capability becomes a catalog update rather than a runtime change. For example, once a server-side compaction item was added to llmcapa, UAG could replace its hand-written model checks with catalog lookups and extend eligibility from Claude to xAI and others. Conversely, for a capability for which the catalog has no item at all (per-surface prompt caching and TTL for Bedrock is, at the time of writing, being added to the catalog), the runtime absorbs the gap with a fallback that learns from rejections at run time. This is a provisional layer that stands until the catalog catches up, and it is replaceable once the catalog is complete.
+The effect of this separation is that adding a capability becomes a catalog update rather than a runtime change. For example, once a server-side compaction item was added to llmcapa, UAG could replace its hand-written model checks with catalog lookups and extend eligibility from Claude to xAI and others. Conversely, for a capability for which the catalog has no item at all, the runtime absorbs the gap with a fallback that learns from rejections at run time. Per-surface prompt caching and TTL for Bedrock was initially in this state and was absorbed by that provisional layer; records have since been added to the catalog (llmcapa 0.6.23 and later), and the Converse route now follows the catalog records. The provisional layer remains as a safeguard for models without records.
 
 ## 6. Sub-agents and parallel execution
 
@@ -205,7 +205,7 @@ Delegation presupposes discovery of, and authentication to, the other party. The
 
 ### 7.3 AG-UI and the SDK
 
-Where A2A bears "discovery, authentication, and task submission," AG-UI bears the role of delivering the course of execution as a stream of typed events. UAG's SDK is centered on this event stream, and handles — through run-start inputs and events — per-run model selection, prompt appendices, maximum turns, usage reporting, structured output, the human-in-the-loop round trip, and the execution of tools defined on the application side. Human confirmation is expressed as a round trip: a question event is emitted, and the answer is received in a separate request. Permission modes (normal / plan) can also be switched per run. This division of roles between A2A and AG-UI allows delegation compatibility and execution observability to be designed separately.
+Where A2A bears "discovery, authentication, and task submission," AG-UI bears the role of delivering the course of execution as a stream of typed events. UAG's SDK is centered on this event stream, and handles — through run-start inputs and events — per-run model selection, prompt appendices, maximum turns, usage reporting, structured output, the human-in-the-loop round trip, and the execution of tools defined on the application side. Human confirmation is expressed as a round trip: a question event is emitted, and the answer is received in a separate request. Permission modes (normal / plan) can also be switched per run. This division of roles between A2A and AG-UI allows delegation compatibility and execution observability to be designed separately. The surface has since widened beyond starting and observing runs — settings, tool enablement, logs, memories (personal, project, and room), profiles, and image-generation progress notifications — bringing what the SDK can handle in line with what the Web UI can handle.
 
 ## 8. Discussion
 
@@ -224,7 +224,7 @@ Provider neutrality is not free. Unification always carries the risk of drifting
 
 This description has the following limitations.
 
-**Table 2: Implementation status of the items described (as of 2026-12-19)**
+**Table 2: Implementation status of the items described (as of 2026-12-21)**
 
 | Item | Status |
 |---|---|
@@ -233,11 +233,11 @@ This description has the following limitations.
 | The three fixes to memory retention (boundaries, scope, visibility) | Implemented (2026-12-16) |
 | Structured compaction record format and principles | Implemented. A unified context manager is unfinished |
 | Server-side compaction (Claude / Grok on-demand; OpenAI / Azure threshold) | Implemented. Eligibility decided by llmcapa lookup |
+| Cataloging per-surface prompt cache / TTL for Bedrock, and UAG-side consumption | Implemented (llmcapa 0.6.23 and later) |
 | Sub-agent parallel execution, DAG | Implemented (in-memory). Integration with persistent tasks is in migration |
 | A2A task delegation, checkpoints, SSDP discovery | Implemented |
 | AG-UI run inputs and the SDK | Implemented |
 | Full migration to persistent tasks under a Task Supervisor | In design / staged migration |
-| Cataloging per-surface prompt cache / TTL for Bedrock | In progress (on the llmcapa side) |
 
 Quantitative evaluation is outside the scope of this paper. An evaluation mechanism for memory retrieval (regression checks on hit rates) exists in the repository, but an evaluation comparing the whole agent's success rates and costs against other systems is future work. This paper is also written from a position close to the system's designer, and is not accompanied by third-party reproduction.
 
