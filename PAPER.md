@@ -127,6 +127,17 @@ FROM_LLM works in the opposite direction, translating the model's final output i
 
 Translation is performed by a provider and model chosen independently of the dialogue itself. The target language is configured per direction (TO_LLM: the model's language; FROM_LLM: the user's language), and the work may be delegated to a small, dedicated model. Because translation is a peripheral function that can lose meaning, it must never stop the main path: on failure, the original text is returned unchanged and only a diagnostic is recorded. Internal prompts for judgment, written in English, are excluded from translation.
 
+### 4.6 Support for physical AI
+
+UAG's tools reach into the physical world. It carries tools for device protocols — BACnet, Modbus, OPC UA, MQTT, ECHONET Lite, and Matter — whose counterpart is not a software API but actual equipment. Acting on real equipment differs from acting on software, both in the cost of failure and in response times, so device-facing tools are handled with the following care.
+
+- Writes to devices are excluded from parallel execution and pass through confirmation under the authority model (§4.2). Discovery and reading are separate tools from writing, and are bounded by short timeouts and result limits, so that slow or low-powered equipment is not loaded continuously.
+- Write tools are not placed on the default tool surface; they are loaded on demand when needed (§4.4), so that the means to move real equipment is not within reach at all times during ordinary dialogue.
+
+Deployment at the site is also considered. Entry points include not only the interactive CLI but also headless server forms (A2A and Web), so a runtime can be stationed on a small computer next to the equipment. To keep startup light, tools are loaded lazily, and heavy provider SDKs are not loaded until needed. State is kept in a single-file database, so no large infrastructure has to be brought to the site.
+
+On the model side, UAG assumes the use of small local models (SLMs). For models with a small context, the tool surface is narrowed by search and on-demand loading (§4.4), and history is kept within bounds by compaction (§5.4). Because the capability catalog holds each model's abilities, including context length, the runtime can adjust its behavior to the model's size. For small models specialized for individual languages, the internationalization that keeps the dialogue in the user's language (§2.5) applies as it is. Replacing the model with a larger one leaves the same care in place.
+
 ## 5. Memory and context
 
 ### 5.1 Three layers of memory
@@ -245,6 +256,7 @@ This description has the following limitations.
 | Sub-agent parallel execution, DAG | Implemented (in-memory). Integration with persistent tasks is in migration |
 | A2A task delegation, checkpoints, SSDP discovery | Implemented |
 | Discovery and messaging among runtimes on one machine (status queries and requests) | Implemented |
+| Support for physical AI (device protocols, deployment and startup, SLM support) | Implemented |
 | AG-UI run inputs and the SDK | Implemented |
 | Full migration to persistent tasks under a Task Supervisor | In design / staged migration |
 
