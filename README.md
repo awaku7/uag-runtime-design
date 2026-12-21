@@ -20,7 +20,10 @@ internationalization design in which not only the display but the
 whole dialogue with the LLM, including the system prompt and tool
 descriptions, is conducted in the user's language of use, so that
 models specialized for individual languages can be used without
-machine translation in between.
+machine translation in between. It also covers support for physical
+AI: device protocols, deployment and startup forms including
+headless servers and an embedded form, and small local models
+(SLMs), so the runtime can work next to real equipment.
 
 The paper distinguishes implemented mechanisms from design-stage
 ones; Table 2 of the paper summarizes the implementation status as
@@ -58,6 +61,9 @@ Gateway）の設計についての論文です。UAG は特定のモデルプロ
 国際化についても、表示だけでなく、システムプロンプトやツールの
 説明を含む LLM との対話全体を使用言語で通す設計とし、各言語に
 特化したモデルを機械翻訳なしに使えるようにしています。
+また、機器プロトコルへの対応、画面なしサーバと組み込み形態を
+含む配置・起動、SLM への対応により、実機のそばで動くフィジカル
+AI の実行層としても使える設計です。
 
 実装済みの機構と設計段階の機構は分けて書いてあり、論文の表2に
 2026-12-21 時点の実装状況をまとめています。
