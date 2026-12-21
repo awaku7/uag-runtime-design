@@ -191,6 +191,14 @@ There is also a form in which sub-agent definitions (role, system prompt, availa
 
 Between runtimes sharing a filesystem, a small single-leader lease (LeaderLease) is used. Only the owner may renew or release it, and an expired lease may be taken over. The design document itself states plainly that this is an intentionally conservative primitive and not a replacement for a full consensus system such as etcd or ZooKeeper. UAG's coordination follows a policy of placing the smallest necessary parts, honestly labeled.
 
+### 6.4 Discovery and coordination among runtimes on one machine
+
+For cases where several UAG processes (CLI, GUI, Web, A2A) run at once under the same user on the same machine, UAG provides discovery and messaging through a shared database. Each runtime registers its own endpoint at startup and keeps writing its liveness, so that other runtimes can find it as a UAG currently running. The scope is limited to the same machine and the same user, and the database itself lives in a location private to that user.
+
+Two kinds of messages are exchanged: status queries and work requests. A query is answered automatically with the status the runtime publishes — an explicitly set purpose, or, failing that, an automatic status such as "waiting for input" or the name of the tool currently running. A request is actually executed, as the input of the receiving runtime's next turn. Text arriving from another runtime is, however, never treated as a plain instruction: it is fenced and passed as untrusted external data. It does not interrupt a running turn; it queues behind it. A request that cannot be delivered falls back to the automatic status answer, so that it does not silently disappear.
+
+Participation is on by default; a runtime that does not want to take part opts out. Web endpoints are bound to the authenticated principal and room, and the connection is revalidated immediately before delivery (fail closed). A2A does not participate by default; even when enabled, it is limited to retrieving status replies, and requests are left in the inbox rather than swallowed.
+
 ## 7. A2A: inter-agent delegation
 
 ### 7.1 The task model and state transitions
@@ -236,6 +244,7 @@ This description has the following limitations.
 | Cataloging per-surface prompt cache / TTL for Bedrock, and UAG-side consumption | Implemented (llmcapa 0.6.23 and later) |
 | Sub-agent parallel execution, DAG | Implemented (in-memory). Integration with persistent tasks is in migration |
 | A2A task delegation, checkpoints, SSDP discovery | Implemented |
+| Discovery and messaging among runtimes on one machine (status queries and requests) | Implemented |
 | AG-UI run inputs and the SDK | Implemented |
 | Full migration to persistent tasks under a Task Supervisor | In design / staged migration |
 
